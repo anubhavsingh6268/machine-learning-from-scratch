@@ -1,20 +1,29 @@
 class LinearRegression:
   def __init__(self):
-    self.m = 0
-    self.b = 0
-    
+    self.m = None
+    self.b = None
+
   def fit(self, X_train, y_train):
-    x_mean = X_train.mean()
-    y_mean = y_train.mean()
+    x = np.asarray(X_train).ravel()
+    y = np.asarray(y_train).ravel()
 
-    self.numerator=0
-    self.denominator=0
-    for i in range(len(X_train)):
-      self.numerator += (X_train.iloc[i] - x_mean) * (y_train.iloc[i] - y_mean)
-      self.denominator += (X_train.iloc[i] - x_mean) ** 2
+    if x.shape[0]!=y.shape[0]:
+      raise ValueError("X_train and y_train must have the same the length")
 
-    self.m = self.numerator/self.denominator
-    self.b = y_mean - (self.m * x_mean)
+    x_mean = np.mean(x)
+    y_mean = np.mean(y)
+    dx = x - x_mean
+    dy = y - y_mean
+    denominator = np.sum(dx**2)
 
+    self.m = np.sum(dx*dy) / denominator
+    self.b = y_mean - m * x_mean
+    print(f"m:{self.m}, b:{self.b}")
+
+  
   def predict(self, X_test):
-    return self.m * X_test + self.b
+    if self.m is None or self.b is None:
+      raise RuntimeError("Call fit() before predict().")
+    x_test = np.asarray(X_test)
+    return self.m * x_test + self.b
+
